@@ -1,0 +1,114 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Hero from '../components/Hero.astro';
+import Historia from '../components/Historia.astro';
+import Porque from '../components/Porque.astro';
+import Votacion from '../components/Votacion.astro';
+import Regalos from '../components/Regalos.astro';
+import DressCode from '../components/DressCode.astro';
+import Evento from '../components/Evento.astro';
+import RSVP from '../components/RSVP.astro';
+import Epilogo from '../components/Epilogo.astro';
+
+const scripts = `
+<script src="/js/vote.js"></script>
+<script src="/js/particles.js"></script>
+`;
+---
+
+<BaseLayout>
+  <div id="trail">
+    <svg viewBox="0 0 60 800" preserveAspectRatio="none">
+      <path id="trail-path" d="M30 0 C 10 100, 50 200, 30 300 C 10 400, 50 500, 30 600 C 10 680, 50 740, 30 800"/>
+      <path id="trail-fill" d="M30 0 C 10 100, 50 200, 30 300 C 10 400, 50 500, 30 600 C 10 680, 50 740, 30 800"/>
+    </svg>
+    <svg id="trail-star" viewBox="0 0 24 24" fill="currentColor">
+      <path d="M12 1.5 L14.6 8.7 L22.3 9.3 L16.3 14.2 L18.3 21.7 L12 17.4 L5.7 21.7 L7.7 14.2 L1.7 9.3 L9.4 8.7 Z"/>
+    </svg>
+  </div>
+
+  <div id="counter">Cap. <span id="counter-num">I</span> / IX</div>
+
+  <section class="chapter" id="hero"><Hero /></section>
+  <section class="chapter" id="historia"><Historia /></section>
+  <section class="chapter" id="porque"><Porque /></section>
+  <section class="chapter" id="votacion"><Votacion /></section>
+  <section class="chapter" id="regalos"><Regalos /></section>
+  <section class="chapter" id="dresscode"><DressCode /></section>
+  <section class="chapter" id="evento"><Evento /></section>
+  <section class="chapter" id="rsvp"><RSVP /></section>
+  <section class="chapter" id="epilogo"><Epilogo /></section>
+
+  <Fragment set:html={scripts} />
+
+  <script>
+  // @ts-nocheck
+  import { gsap } from 'gsap';
+
+  var chapters = Array.from(document.querySelectorAll('.chapter'));
+  var romans = ['I','II','III','IV','V','VI','VII','VIII','IX'];
+  var counterNum = document.getElementById('counter-num');
+  var tPath = document.getElementById('trail-fill');
+  var guide = document.getElementById('trail-path');
+  var star = document.getElementById('trail-star');
+  var tLen = tPath.getTotalLength();
+  tPath.style.strokeDasharray = String(tLen);
+  tPath.style.strokeDashoffset = String(tLen);
+  var currentIdx = 0;
+  var moving = false;
+
+  function goTo(idx) {
+    if (moving || idx < 0 || idx >= chapters.length) return;
+    moving = true;
+    var prev = chapters[currentIdx];
+    var target = chapters[idx];
+
+    gsap.set(target, { scale: 0.95, opacity: 0.6 });
+
+    gsap.to(prev, { scale: 0.9, opacity: 0, duration: 0.2, ease: 'power2.in',
+      onComplete: function() {
+        currentIdx = idx;
+        target.scrollIntoView({ behavior: 'auto', block: 'start' });
+        gsap.to(target, { scale: 1, opacity: 1, duration: 0.4, ease: 'power2.out',
+          onComplete: function() { moving = false; }
+        });
+      }
+    });
+  }
+
+  window.addEventListener('wheel', function(e) {
+    if (moving) { e.preventDefault(); return; }
+    var dir = e.deltaY > 0 ? 1 : -1;
+    var next = currentIdx + dir;
+    if (next >= 0 && next < chapters.length) {
+      e.preventDefault();
+      goTo(next);
+    }
+  }, { passive: false });
+
+  // — trail update on regular scroll (for the star path) —
+  function updateTrail() {
+    var st = window.scrollY;
+    var dh = document.body.scrollHeight - window.innerHeight;
+    var pct = Math.min(Math.max(st / dh, 0), 1);
+    tPath.style.strokeDashoffset = String(tLen - (tLen * pct));
+    var point = guide.getPointAtLength(tLen * pct);
+    var svgH = document.querySelector('#trail svg').getBoundingClientRect().height;
+    var sc = svgH / 800;
+    var rot = pct * 360;
+    star.style.transform = 'translate(' + ((point.x - 30) * sc) + 'px,' + (point.y * sc - 10) + 'px) rotate(' + rot + 'deg)';
+    counterNum.textContent = romans[currentIdx] || 'I';
+  }
+  window.addEventListener('scroll', updateTrail);
+  window.addEventListener('resize', updateTrail);
+  updateTrail();
+
+  // — reveal —
+  document.querySelectorAll('#hero .reveal').forEach(function(el) { el.classList.add('visible'); });
+  var io = new IntersectionObserver(function(entries) {
+    entries.forEach(function(e) { if (e.isIntersecting) e.target.classList.add('visible'); });
+  }, { threshold: 0.15 });
+  var reveals = document.querySelectorAll('.reveal');
+  for (var r = 0; r < reveals.length; r++) { io.observe(reveals[r]); }
+</script>
+</BaseLayout>

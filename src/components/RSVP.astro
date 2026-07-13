@@ -1,0 +1,17 @@
+<div class="box reveal">
+  <span class="roman" style="color:var(--dune); display:block; text-align:center;">Capítulo VII — Tu confirmación</span>
+  <h2>Confirma tu asistencia</h2>
+  <p>Me encantaría que fueras parte de esta página en nuestra historia.</p>
+  <form id="rsvp-form" onsubmit="return sendRSVP(event)">
+    <label for="nombre">Nombre completo</label>
+    <input id="nombre" name="nombre" type="text" placeholder="Escribe tu nombre..." required>
+    <label for="invitados">¿Cuántos vendrán contigo?</label>
+    <select id="invitados" name="invitados">
+      <option value="Solo yo">Solo yo</option>
+      <option value="+1 invitado">+1 invitado</option>
+      <option value="+2 invitados">+2 invitados</option>
+      <option value="+3 invitados">+3 invitados</option>
+    </select>
+    <button type="submit">Confirmar</button>
+  </form>
+</div>

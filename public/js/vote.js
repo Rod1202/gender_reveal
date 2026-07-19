@@ -12,6 +12,8 @@
 })();
 
 // Vote + conditional gifts
+window.voteData = { team: '', label: '', gift: '' };
+
 function toggleVote(team) {
   var blue = document.getElementById('vote-blue');
   var pink = document.getElementById('vote-pink');
@@ -24,25 +26,64 @@ function toggleVote(team) {
     blue.classList.add('active'); pink.classList.remove('active');
     result.textContent = 'Anotamos tu voto por "Niño". ¡Gracias por jugar con nosotros!';
     giftText.textContent = 'Pañales';
-    giftTag.textContent = 'Regalo preferente opcional';
+    giftTag.textContent = 'Opción 1';
     giftCard.querySelector('.glyph').textContent = '🍼';
+    window.voteData = { team: 'blue', label: 'Niño', gift: 'Pañales' };
   } else {
     pink.classList.add('active'); blue.classList.remove('active');
     result.textContent = 'Anotamos tu voto por "Niña". ¡Gracias por jugar con nosotros!';
-    giftText.textContent = 'Pañitos húmedos';
-    giftTag.textContent = 'Regalo preferente opcional';
+    giftText.textContent = 'Toallitas húmedas';
+    giftTag.textContent = 'Opción 1';
     giftCard.querySelector('.glyph').textContent = '🧻';
+    window.voteData = { team: 'pink', label: 'Niña', gift: 'Toallitas húmedas' };
   }
+
+  window.voteLocked = false;
+
+  setTimeout(function() {
+    var el = document.getElementById('regalos');
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, 400);
 }
 
-// RSVP — send via GET (query params survive Google's redirect)
+// Gift selection
+function selectGift(which) {
+  if (window.giftLocked === false) return;
+  if (!window.voteData.label) { alert('Primero vota en la secci\u00F3n anterior'); return; }
+
+  var label = which === 'primary' ? window.voteData.gift : 'Sorpresa';
+  var cards = document.querySelectorAll('#gift-cards .card');
+  for (var i = 0; i < cards.length; i++) cards[i].classList.remove('active');
+
+  var chosen = document.getElementById(which === 'primary' ? 'gift-primary' : 'gift-secondary');
+  if (chosen) chosen.classList.add('active');
+
+  window.giftLocked = false;
+
+  setTimeout(function() {
+    var el = document.getElementById('dresscode');
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, 400);
+}
+
+// RSVP — send via WhatsApp
 function sendRSVP(e) {
   e.preventDefault();
   var form = e.target;
-  var url = 'https://script.google.com/macros/s/AKfycbzHLDX2dbusyoao2vys8fzJjhA4wS1fW0nsX25OOcTAHc4EOtLivPEgpUF8lZWxqkKK3Q/exec';
-  var params = '?nombre=' + encodeURIComponent(form.nombre.value) + '&invitados=' + encodeURIComponent(form.invitados.value);
-  var img = new Image();
-  img.src = url + params;
-  form.innerHTML = '<p style="text-align:center;color:var(--paper);font-size:17px;">¡Gracias por confirmar!</p>';
+  var nombre = form.nombre.value.trim();
+  var invitados = form.invitados.value;
+
+  if (!nombre) return false;
+
+  var voto = window.voteData.label || 'aún no lo sé';
+  var regalo = window.voteData.gift || 'sorpresa';
+  var msg = 'Yo creo que ser\u00E1 ' + voto + ' y llevar\u00E9 ' + regalo + '. Confirmo mi asistencia con ' + invitados + '.';
+  var url = 'https://wa.me/977706198?text=' + encodeURIComponent(msg);
+  window.open(url, '_blank');
+
+  setTimeout(function() {
+    var el = document.getElementById('epilogo');
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, 400);
   return false;
 }

@@ -13,9 +13,9 @@
   --line: rgba(43,38,32,0.14);
 }
 *{box-sizing:border-box; margin:0; padding:0;}
-html{scroll-behavior:smooth;}
+html{ scroll-behavior:smooth; }
 body{
-  background:var(--paper);
+  background:#faf5ee;
   color:var(--ink);
   font-family:'Work Sans', sans-serif;
   font-weight:400;
@@ -26,9 +26,11 @@ html, body{
   -webkit-overflow-scrolling: touch;
 }
 body{
-  overflow-x: hidden;
   overflow-y: scroll;
+  overflow-x: hidden;
 }
+body::-webkit-scrollbar{ display:none; }
+html{ scrollbar-width:none; -ms-overflow-style:none; }
 h1,h2,h3,.display{
   font-family:'Fraunces', serif;
   font-weight:600;
@@ -38,6 +40,7 @@ h1,h2,h3,.display{
   width:100%;
   height:100vh;
   position:relative;
+  z-index:1;
   display:flex;
   align-items:center;
   justify-content:center;
@@ -128,11 +131,6 @@ h1,h2,h3,.display{
 
 
 /* ===== HERO ===== */
-#hero{
-  background:
-    radial-gradient(circle at 82% 18%, rgba(201,166,107,0.22), transparent 45%),
-    var(--paper);
-}
 #hero .wrap{ max-width:920px; text-align:center; z-index:2; position:relative; }
 #hero .display-hero{
   font-size:clamp(40px, 7vw, 84px);
@@ -154,6 +152,26 @@ h1,h2,h3,.display{
 }
 .cta:hover{ transform:translateY(-2px); background:var(--sage-dark); }
 
+.next-btn{
+  position:absolute;
+  bottom:30px;
+  left:50%;
+  transform:translateX(-50%);
+  z-index:10;
+  background:var(--ink);
+  color:var(--paper);
+  border:none;
+  padding:12px 28px;
+  border-radius:100px;
+  font-family:'Work Sans',sans-serif;
+  font-size:13px;
+  letter-spacing:0.05em;
+  cursor:pointer;
+  transition:transform .25s ease, background .25s ease;
+}
+.next-btn:hover{ transform:translateX(-50%) translateY(-3px); background:var(--sage-dark); }
+#epilogo .next-btn{ background:var(--dune); color:var(--ink); }
+
 /* ===== SWIPE OVERLAY ===== */
 .swipe-overlay {
   position: fixed;
@@ -166,13 +184,12 @@ h1,h2,h3,.display{
 
 
 /* ===== HISTORIA ===== */
-#historia{ background:var(--paper-deep); text-align:center; }
+#historia{ text-align:center; }
 #historia .content{ max-width:720px; width:100%; }
 #historia h2{ font-size:clamp(28px,3.6vw,44px); margin:14px 0 26px; }
 #historia p{ font-size:17px; line-height:1.75; color:var(--ink-soft); margin:0 0 18px; }
 
 /* ===== POR QUÉ ===== */
-#porque{ background:var(--paper); }
 #porque .head{ text-align:center; margin-bottom:56px; }
 #porque .head h2{ font-size:clamp(28px,3.4vw,40px); margin-top:14px; }
 #porque .cards{ display:grid; grid-template-columns:repeat(3,1fr); gap:26px; max-width:1080px; width:100%; }
@@ -184,7 +201,6 @@ h1,h2,h3,.display{
 #porque .card h3{ font-size:20px; margin-bottom:12px; }
 #porque .card p{ color:var(--ink-soft); font-size:15px; line-height:1.65; margin:0; }
 @media (max-width:860px){
-  #porque .chapter,
   #porque { padding: 20px 5vw; }
   #porque .cards{ grid-template-columns:1fr; gap:12px; }
   #porque .card{ min-height: 22vh; display:flex; flex-direction:column; justify-content:center; padding:20px; }
@@ -216,7 +232,6 @@ h1,h2,h3,.display{
 #vote-result{ margin-top:26px; font-size:14px; color:rgba(243,236,221,0.6); text-align:center; min-height:20px; }
 
 /* ===== REGALOS ===== */
-#regalos{ background:var(--paper); }
 #regalos .head{ text-align:center; margin-bottom:52px; }
 #regalos .head h2{ font-size:clamp(28px,3.4vw,40px); margin-top:14px; }
 #regalos .head p{ color:var(--ink-soft); margin-top:12px; }
@@ -225,13 +240,15 @@ h1,h2,h3,.display{
   background:var(--paper-deep); border:1px solid var(--line); border-radius:22px;
   padding:34px 16px; text-align:center;
 }
+#regalos .card{ cursor:pointer; transition:all .3s ease; }
+#regalos .card.active{ border-color:var(--dune); background:var(--paper-deepest); transform:scale(1.04); }
 #regalos .card .glyph{ font-size:28px; margin-bottom:14px; }
 #regalos .card p{ margin:0; font-size:14px; letter-spacing:0.02em; }
 #regalos .card .tag{ font-size:11px; letter-spacing:0.12em; text-transform:uppercase; color:var(--sage-dark); margin-top:8px; opacity:0.7; }
 @media (max-width:500px){ #regalos .cards{ grid-template-columns:1fr; } }
 
 /* ===== DRESS CODE ===== */
-#dresscode{ background:var(--paper-deep); text-align:center; }
+#dresscode{ text-align:center; }
 #dresscode .head h2{ font-size:clamp(28px,3.4vw,40px); margin:14px 0 18px; }
 #dresscode p.desc{ color:var(--ink-soft); max-width:520px; margin:0 auto 44px; font-size:16px; }
 #dresscode .swatches{ display:flex; justify-content:center; gap:40px; flex-wrap:wrap; }
@@ -240,7 +257,6 @@ h1,h2,h3,.display{
 .swatch span{ font-size:13px; letter-spacing:0.04em; }
 
 /* ===== EVENTO ===== */
-#evento{ background:var(--paper); }
 #evento .content{ max-width:600px; width:100%; }
 #evento h2{ font-size:clamp(26px,3.2vw,38px); margin:14px 0 34px; text-align:center; }
 .info-row{ display:flex; gap:22px; margin-bottom:30px; align-items:flex-start; }

@@ -14,6 +14,8 @@ const scripts = `
 <script src="/js/vote.js"></script>
 <script src="/js/particles.js"></script>
 `;
+const chapterIds = ['hero','historia','porque','votacion','regalos','dresscode','evento','rsvp','epilogo'];
+const noNextBtn = new Set(['hero','votacion','regalos','epilogo']);
 ---
 
 <BaseLayout>
@@ -29,21 +31,35 @@ const scripts = `
 
   <div id="counter">Cap. <span id="counter-num">I</span> / IX</div>
 
-  <section class="chapter" id="hero"><Hero /></section>
-  <section class="chapter" id="historia"><Historia /></section>
-  <section class="chapter" id="porque"><Porque /></section>
-  <section class="chapter" id="votacion"><Votacion /></section>
-  <section class="chapter" id="regalos"><Regalos /></section>
-  <section class="chapter" id="dresscode"><DressCode /></section>
-  <section class="chapter" id="evento"><Evento /></section>
-  <section class="chapter" id="rsvp"><RSVP /></section>
-  <section class="chapter" id="epilogo"><Epilogo /></section>
+  {chapterIds.map((id, i) => (
+    <section class="chapter" id={id}>
+      {(() => {
+        switch (id) {
+          case 'hero': return <Hero />;
+          case 'historia': return <Historia />;
+          case 'porque': return <Porque />;
+          case 'votacion': return <Votacion />;
+          case 'regalos': return <Regalos />;
+          case 'dresscode': return <DressCode />;
+          case 'evento': return <Evento />;
+          case 'rsvp': return <RSVP />;
+          case 'epilogo': return <Epilogo />;
+          default: return null;
+        }
+      })()}
+      {i < chapterIds.length - 1 && !noNextBtn.has(id) && (
+        <button class="next-btn" data-next={chapterIds[i + 1]}>Siguiente ↓</button>
+      )}
+    </section>
+  ))}
 
   <Fragment set:html={scripts} />
 
   <script>
   // @ts-nocheck
-  import { gsap } from 'gsap';
+
+  window.voteLocked = true;
+  window.giftLocked = true;
 
   var chapters = Array.from(document.querySelectorAll('.chapter'));
   var romans = ['I','II','III','IV','V','VI','VII','VIII','IX'];
@@ -54,39 +70,31 @@ const scripts = `
   var tLen = tPath.getTotalLength();
   tPath.style.strokeDasharray = String(tLen);
   tPath.style.strokeDashoffset = String(tLen);
-  var currentIdx = 0;
-  var moving = false;
 
-  function goTo(idx) {
-    if (moving || idx < 0 || idx >= chapters.length) return;
-    moving = true;
-    var prev = chapters[currentIdx];
-    var target = chapters[idx];
+  // — block all manual scroll —
+  window.addEventListener('wheel', function(e) { e.preventDefault(); }, { passive: false });
+  window.addEventListener('touchmove', function(e) { e.preventDefault(); }, { passive: false });
+  window.addEventListener('keydown', function(e) {
+    if (e.key === 'ArrowUp' || e.key === 'ArrowDown' || e.key === 'PageUp' || e.key === 'PageDown' || e.key === 'Home' || e.key === 'End') {
+      e.preventDefault();
+    }
+  });
 
-    gsap.set(target, { scale: 0.95, opacity: 0.6 });
-
-    gsap.to(prev, { scale: 0.9, opacity: 0, duration: 0.2, ease: 'power2.in',
-      onComplete: function() {
-        currentIdx = idx;
-        target.scrollIntoView({ behavior: 'auto', block: 'start' });
-        gsap.to(target, { scale: 1, opacity: 1, duration: 0.4, ease: 'power2.out',
-          onComplete: function() { moving = false; }
-        });
-      }
-    });
+  // — navigation —
+  function goToSection(id) {
+    if (!id) return;
+    if (id === 'regalos' && window.voteLocked) { alert('Primero debes votar'); return; }
+    if (id === 'dresscode' && window.giftLocked) { alert('Primero elige un regalo'); return; }
+    var el = document.getElementById(id);
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
-  window.addEventListener('wheel', function(e) {
-    if (moving) { e.preventDefault(); return; }
-    var dir = e.deltaY > 0 ? 1 : -1;
-    var next = currentIdx + dir;
-    if (next >= 0 && next < chapters.length) {
-      e.preventDefault();
-      goTo(next);
-    }
-  }, { passive: false });
+  document.addEventListener('click', function(e) {
+    var btn = e.target.closest('.next-btn');
+    if (btn) goToSection(btn.getAttribute('data-next'));
+  });
 
-  // — trail update on regular scroll (for the star path) —
+  // — trail update on scroll (star path + bg parallax) —
   function updateTrail() {
     var st = window.scrollY;
     var dh = document.body.scrollHeight - window.innerHeight;
@@ -97,7 +105,26 @@ const scripts = `
     var sc = svgH / 800;
     var rot = pct * 360;
     star.style.transform = 'translate(' + ((point.x - 30) * sc) + 'px,' + (point.y * sc - 10) + 'px) rotate(' + rot + 'deg)';
-    counterNum.textContent = romans[currentIdx] || 'I';
+
+    // detect current chapter from scroll
+    var active = 0;
+    for (var ci = 0; ci < chapters.length; ci++) {
+      var rect = chapters[ci].getBoundingClientRect();
+      if (rect.top <= window.innerHeight * 0.3) active = ci;
+    }
+    counterNum.textContent = romans[active] || 'I';
+
+    // background parallax sync with scroll
+    var bgBack = document.getElementById('bg-back');
+    var bgMid = document.getElementById('bg-mid');
+    var bgFront = document.getElementById('bg-front');
+    var bgStars = document.getElementById('bg-stars');
+    var bgDust = document.getElementById('bg-dust');
+    if (bgBack) bgBack.setAttribute('transform', 'translate(0,' + (-pct * 50) + ')');
+    if (bgMid) bgMid.setAttribute('transform', 'translate(0,' + (-pct * 120) + ')');
+    if (bgFront) bgFront.setAttribute('transform', 'translate(0,' + (-pct * 220) + ')');
+    if (bgStars) bgStars.setAttribute('transform', 'translate(0,' + (-pct * 30) + ')');
+    if (bgDust) bgDust.setAttribute('transform', 'translate(0,' + (-pct * 300) + ')');
   }
   window.addEventListener('scroll', updateTrail);
   window.addEventListener('resize', updateTrail);

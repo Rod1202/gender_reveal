@@ -114,6 +114,11 @@ const noNextBtn = new Set(['hero','votacion','regalos','epilogo']);
     }
     counterNum.textContent = romans[active] || 'I';
 
+    // show next button only for the active chapter
+    document.querySelectorAll('.next-btn').forEach(function(b) { b.classList.remove('visible'); });
+    var activeBtn = chapters[active] && chapters[active].querySelector('.next-btn');
+    if (activeBtn) activeBtn.classList.add('visible');
+
     // background parallax sync with scroll
     var bgBack = document.getElementById('bg-back');
     var bgMid = document.getElementById('bg-mid');
